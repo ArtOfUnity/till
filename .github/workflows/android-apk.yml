@@ -1,12 +1,13 @@
 # Builds an installable release APK and attaches it to a GitHub Release.
-# Run it from the Actions tab ("Run workflow") or by pushing a tag like v1.0.0.
+# Runs when a GitHub Release is published (the APK is attached to it as till.apk),
+# or manually from the Actions tab ("Run workflow", APK kept as a build artifact).
 # Set the repository variable PRICE_API_URL (Settings > Secrets and variables > Actions > Variables).
 name: Android APK
 
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -38,7 +39,8 @@ jobs:
         with:
           name: till-apk
           path: till.apk
-      - if: startsWith(github.ref, 'refs/tags/')
+      - if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.release.tag_name }}
           files: till.apk
