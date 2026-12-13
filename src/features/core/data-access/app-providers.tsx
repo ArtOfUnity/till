@@ -10,7 +10,9 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
-const identity: AppIdentity = { name: 'Till', uri: 'till://app' }
+// Phantom only shows its approve box for an https identity, and checks
+// /.well-known/assetlinks.json on this host against the APK's signing key.
+const identity: AppIdentity = { icon: 'favicon.ico', name: 'Till', uri: 'https://till-proxy.vercel.app' }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 
