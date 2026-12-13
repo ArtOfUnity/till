@@ -12,9 +12,9 @@ It only makes sense on a phone: two people standing at a counter, one showing a 
 
 Built for the CoinGecko × Superteam Long Tail hackathon, Seeker Mobile Apps track. Everything here was built from 1 December 2026, starting from the official Solana Mobile template (`npx solana-mobile@latest create`, template `expo-kit-wallet`).
 
-| Charge | Scan to pay | Check & pay | Sales |
-|---|---|---|---|
-| ![](docs/screenshots/1-charge.png) | ![](docs/screenshots/2-request.png) | ![](docs/screenshots/3-pay.png) | ![](docs/screenshots/4-sales.png) |
+| Charge | Check & pay | Paid |
+|---|---|---|
+| ![Charge screen: price typed in dollars, converted to SOL](docs/screenshots/1-charge.webp) | ![Check and pay screen with the fair-rate check](docs/screenshots/3-pay.webp) | ![Shop screen after the payment landed](docs/screenshots/4-received.webp) |
 
 ## How the CoinGecko API is used
 
@@ -26,25 +26,26 @@ CoinGecko data drives every number a shop or customer acts on. Data is attribute
 | `/coins/solana/market_chart?vs_currency=…&days=1` | Charge | 24 h sparkline, plus a **volatility guard**: Till measures the 24 h range and the last-hour move and sets how long a quoted SOL amount is held (120 s when calm, 60 s when moving, 30 s when volatile) before it re-prices. |
 | `/simple/supported_vs_currencies` | Settings | The list of currencies a shop can price in (intersected with real fiat codes). |
 
-**Rate check.** Till's QR codes carry the shop's fiat price and currency next to the SOL amount. The customer's phone fetches the CoinGecko rate in the shop's currency and computes the markup: within 1% = "Fair rate", 1–3% = "Slight markup", over 3% = warning.
+**Rate check.** Till's QR codes carry the shop's fiat price and currency next to the SOL amount. The customer's phone fetches the CoinGecko rate in the shop's currency and computes the markup: within 1% shows a green "Fair rate" badge, 1–3% above turns it amber, and more than 3% above turns it red.
 
 **The API key never ships in the APK.** The app calls a tiny proxy (`/proxy`, three read-only routes) that adds the key server-side from an environment variable and caches responses. The repo contains no key.
 
 ## How Solana Mobile is used
 
-- **Mobile Wallet Adapter** (`@wallet-ui/react-native-kit`): connect the shop's payout wallet, and **sign and send** the customer's payment. Works with any MWA wallet, including Seed Vault on Seeker, Phantom, Solflare, or the Fake Wallet for testing.
-- **Solana Pay transfer requests**: the shop QR is a standard `solana:` URL with `amount`, `label`, `message`, `memo` and a fresh random `reference` key. Other Solana Pay wallets can pay it too.
+- **Mobile Wallet Adapter** (`@wallet-ui/react-native-kit`): connect the shop's payout wallet, and **sign and send** the customer's payment. Tested end to end on **Solana mainnet with Solflare** on a Samsung Android phone (the demo video shows a real payment). Phantom's Android app did not show its approval prompt for Till in our tests, so we recommend Solflare. Seed Vault and the Fake Wallet speak the same protocol, but we have not tested them.
+- **Solana Pay transfer requests**: the shop QR is a standard `solana:` URL with `amount`, `label`, `message`, `memo` and a fresh random `reference` key. Other Solana Pay wallets can pay it too, and the pay screen has an **Open in a wallet app instead** button that hands the same request to any installed Solana Pay wallet.
 - **On-chain confirmation**: the shop's phone polls `getSignaturesForAddress(reference)` and validates the transaction with `getTransaction` (no error, right recipient, at least the quoted lamports) before marking the sale paid.
 - **Seeker features**: the shop's primary **.skr domain** is shown on the QR screen and to the customer, and a **Seeker verified** badge appears when the shop wallet holds the **Seeker Genesis Token** (both read from mainnet). A customer can see they're paying `cafe.skr`, a verified Seeker owner, not a random address.
-- Runs on **devnet** by default (switch cluster in Settings; mainnet needs your own RPC URL).
+- Runs on **devnet** by default. For **mainnet**: Settings → Cluster → Mainnet, enter an RPC URL (for example `https://api.mainnet-beta.solana.com`), tap **Update URL**, then tap Mainnet again to select it.
+- Till sends wallets a name-only app identity. Solflare runs an identity URL through a scam-site scanner that blocked our new host, even for a plain SOL transfer (other developers report the same from the Seeker's Seed Vault wallet). With a name-only identity the wallet shows Till as an unknown app, which you confirm with one switch.
 
 ## Try it (judges)
 
 1. Install [till.apk](https://github.com/ArtOfUnity/till/releases/latest/download/till.apk) on an Android phone or emulator.
-2. Install a wallet that supports Mobile Wallet Adapter on devnet. For testing, the [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet) works. Fund it with devnet SOL at [faucet.solana.com](https://faucet.solana.com).
-3. **Charge:** Settings → Shop & currency → pick a currency (and a shop name). If you test on one phone with one wallet, paste any *other* devnet address as the payout address, because a wallet paying itself receives nothing. Back on Charge, type an amount and tap **Charge**.
-4. **Pay:** tap **Customer pays on this phone** (or scan the QR from a second phone with Till's **Pay** tab). Check the rate badge, tap **Pay**, and approve in the wallet.
-5. The QR screen turns green when the payment is confirmed on devnet. Open **Sales** to see it.
+2. Install a wallet that supports Mobile Wallet Adapter. On **mainnet** we tested Solflare (switch Till to Mainnet as described above; a few cents of SOL is enough). On **devnet**, the [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet) works; fund it at [faucet.solana.com](https://faucet.solana.com).
+3. **Charge:** Settings → Shop & currency → pick a currency (and a shop name). If you test on one phone with one wallet, paste any *other* address as the payout address, because a wallet paying itself receives nothing. Back on Charge, type an amount and tap **Charge**.
+4. **Pay:** tap **Customer pays on this phone** (or scan the QR from a second phone with Till's **Pay** tab). Check the rate badge, tap **Connect wallet to pay**, then **Pay**, and approve in the wallet.
+5. The QR screen turns green when the payment is confirmed on chain. Open **Sales** to see it.
 
 ## Build it yourself
 
@@ -58,7 +59,7 @@ npx expo prebuild -p android
 cd android && ./gradlew assembleRelease   # APK in android/app/build/outputs/apk/release/
 ```
 
-Or use the **Android APK** GitHub Action (`.github/workflows/android-apk.yml`): set the repository variable `PRICE_API_URL`, then push a tag like `v1.0.0`.
+Or use the **Android APK** GitHub Action (`.github/workflows/android-apk.yml`): set the repository variable `PRICE_API_URL`, then publish a GitHub Release; the APK is attached to it as `till.apk`.
 
 ### Deploy the price proxy
 
