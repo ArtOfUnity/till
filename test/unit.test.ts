@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fiatToLamports, lamportsToSolString, solStringToLamports, pressKey, FIAT_CODES } from '../src/features/till/lib/money.ts'
-import { encodePaymentUrl, parsePaymentUrl } from '../src/features/till/lib/solana-pay.ts'
+import { encodePaymentUrl, parsePaymentUrl, toStandardSolanaPayUrl } from '../src/features/till/lib/solana-pay.ts'
 import { parseSimplePrice, parseSupportedCurrencies, parseMarketChart, computeVolatility, rateMarkupPercent } from '../src/features/till/lib/coingecko.ts'
 import { verifyPayment } from '../src/features/till/lib/verify-payment.ts'
 
@@ -32,6 +32,10 @@ test('solana pay round trip', () => {
   const url = encodePaymentUrl({ recipient: A, amount: '0.105557', reference: R, label: 'Café Lumen', message: 'Order 12 & co', fiat: '12.50', currency: 'eur' })
   assert.ok(url.startsWith(`solana:${A}?amount=0.105557&reference=${R}`))
   const p = parsePaymentUrl(url)
+  const std = toStandardSolanaPayUrl(url)
+  assert.ok(!/fiat=|currency=/.test(std))
+  assert.equal(parsePaymentUrl(std).reference, R)
+  assert.equal(parsePaymentUrl(std).amount, '0.105557')
   assert.equal(p.label, 'Café Lumen')
   assert.equal(p.message, 'Order 12 & co')
   assert.equal(p.fiat, '12.50')

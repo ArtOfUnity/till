@@ -12,7 +12,7 @@ import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status
 
 // Phantom only shows its approve box for an https identity, and checks
 // /.well-known/assetlinks.json on this host against the APK's signing key.
-const identity: AppIdentity = { icon: 'favicon.ico', name: 'Till', uri: 'https://till-proxy.vercel.app' }
+const identity: AppIdentity = { name: 'Till', uri: 'https://till-proxy.vercel.app' }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

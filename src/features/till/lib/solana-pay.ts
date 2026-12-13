@@ -68,3 +68,13 @@ export function parsePaymentUrl(input: string): TillPaymentRequest {
     reference,
   }
 }
+
+/**
+ * The same request without Till's own `fiat` and `currency` fields, for handing to any
+ * wallet app that opens standard Solana Pay links.
+ */
+export function toStandardSolanaPayUrl(url: string): string {
+  const [base, query = ''] = url.split('?')
+  const kept = query.split('&').filter((part) => part && !/^(fiat|currency)=/.test(part))
+  return kept.length ? `${base}?${kept.join('&')}` : base
+}

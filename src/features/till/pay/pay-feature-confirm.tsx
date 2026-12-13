@@ -9,7 +9,7 @@ import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Chip } from 'heroui-native/chip'
 import { Spinner } from 'heroui-native/spinner'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Linking, ScrollView, Text, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
@@ -19,7 +19,7 @@ import { useSolQuote } from '@/features/till/data-access/use-prices'
 import { rateMarkupPercent } from '@/features/till/lib/coingecko'
 import { clusterLabel, explorerTxUrl } from '@/features/till/lib/explorer'
 import { formatFiat, formatPercent, formatSol, lamportsToSol, solStringToLamports } from '@/features/till/lib/money'
-import { parsePaymentUrl } from '@/features/till/lib/solana-pay'
+import { parsePaymentUrl, toStandardSolanaPayUrl } from '@/features/till/lib/solana-pay'
 import { CoinGeckoAttribution } from '@/features/till/ui/coingecko-attribution'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
@@ -58,6 +58,7 @@ export function PayFeatureConfirm() {
   const { client, cluster } = useAppCluster()
   const myCurrency = useStore($currency)
   const myQuote = useSolQuote(myCurrency)
+  const [openError, setOpenError] = useState<string | null>(null)
 
   const parsed = useMemo(() => {
     try {
@@ -170,6 +171,18 @@ export function PayFeatureConfirm() {
           Connect wallet to pay
         </WalletUiConnectButton>
       )}
+      {openError ? <Text className="text-center text-sm text-red-600">{openError}</Text> : null}
+      <Button
+        onPress={() => {
+          setOpenError(null)
+          Linking.openURL(toStandardSolanaPayUrl(url ?? '')).catch(() =>
+            setOpenError('No wallet app on this phone opens Solana Pay links.'),
+          )
+        }}
+        variant="ghost"
+      >
+        <Button.Label>Open in a wallet app instead</Button.Label>
+      </Button>
     </ScrollView>
   )
 }
