@@ -1,0 +1,6 @@
+{
+  "name": "till-price-proxy",
+  "private": true,
+  "description": "Keeps the CoinGecko API key server-side for the Till Android app.",
+  "engines": { "node": ">=20" }
+}
