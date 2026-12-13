@@ -100,7 +100,7 @@ export function ChargeFeatureEntry() {
         <Button
           isDisabled={!canCharge}
           onPress={() =>
-            router.push({ params: { currency, fiat: typed, note }, pathname: '/charge/request' })
+            router.push({ params: { currency, fiat: typed, id: String(Date.now()), note }, pathname: '/charge/request' })
           }
           size="lg"
         >

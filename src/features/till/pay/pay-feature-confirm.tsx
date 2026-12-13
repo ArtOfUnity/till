@@ -53,6 +53,12 @@ function RateCheck({ fiat, shopCurrency, sol }: { fiat: number; shopCurrency: st
 
 export function PayFeatureConfirm() {
   const { url } = useLocalSearchParams<{ url: string }>()
+  // The Pay tab keeps this screen mounted between sales and only swaps its params, so key the
+  // body by the request. Otherwise the previous sale's "Paid" state would show for a new request.
+  return <PayConfirm key={url ?? ''} url={url} />
+}
+
+function PayConfirm({ url }: { url: string | undefined }) {
   const router = useRouter()
   const wallet = useMobileWallet()
   const { client, cluster } = useAppCluster()

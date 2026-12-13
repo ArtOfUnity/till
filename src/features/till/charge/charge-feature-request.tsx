@@ -33,8 +33,15 @@ interface Locked {
   expiresAt: number
 }
 
+type RequestParams = { currency: string; fiat: string; id?: string; note?: string }
+
 export function ChargeFeatureRequest() {
-  const params = useLocalSearchParams<{ currency: string; fiat: string; note?: string }>()
+  const params = useLocalSearchParams<RequestParams>()
+  // One body per sale: a reused screen must never carry over the last sale's reference or "paid" state.
+  return <ChargeRequest key={`${params.id ?? ''}|${params.currency}|${params.fiat}|${params.note ?? ''}`} params={params} />
+}
+
+function ChargeRequest({ params }: { params: RequestParams }) {
   const currency = params.currency ?? 'usd'
   const fiat = Number(params.fiat ?? '0')
   const note = params.note ?? ''
