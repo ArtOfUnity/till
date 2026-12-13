@@ -1,9 +1,11 @@
 import { Account, type SignInPayload, type SolanaClusterId } from '@wallet-ui/react-native-kit'
 
+import * as Linking from 'expo-linking'
+
 import { WalletSignInSession } from '@/features/wallet/util/create-sign-in-session'
 
-export const APP_DOMAIN = 'github.com'
-export const APP_URI = 'https://github.com/ArtOfUnity/till'
+export const APP_DOMAIN = 'till'
+export const APP_URI = Linking.createURL('/')
 export const EXPIRES_AT_SECONDS = 60
 
 export function createSignInPayload({

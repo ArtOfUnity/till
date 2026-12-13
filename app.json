@@ -12,7 +12,7 @@
       ],
       "package": "app.till.seeker",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 4,
+      "versionCode": 5,
       "permissions": [
         "android.permission.CAMERA"
       ]
@@ -62,6 +62,6 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "1.0.3"
+    "version": "1.0.4"
   }
 }
