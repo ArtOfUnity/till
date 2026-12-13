@@ -1,6 +1,6 @@
 # Till: phone checkout for Solana, priced in your own currency
 
-**Download the APK:** [till.apk](https://github.com/ArtOfUnity/till/releases/latest/download/till.apk) · **Demo video:** _link added at submission_
+**Download the APK:** [till.apk](https://github.com/ArtOfUnity/till/releases/latest/download/till.apk) · **Demo video:** [2-minute demo on YouTube](https://youtu.be/GIQ_hP0-DjA)
 
 Till turns any Android phone (and especially a Solana Seeker) into a card-terminal-style till for SOL payments.
 
