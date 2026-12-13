@@ -10,9 +10,9 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
-// Phantom only shows its approve box for an https identity, and checks
-// /.well-known/assetlinks.json on this host against the APK's signing key.
-const identity: AppIdentity = { name: 'Till', uri: 'https://till-proxy.vercel.app' }
+// Wallets need an https identity and run it through their scam-site checks. A fresh
+// *.vercel.app host gets blocked by Solflare, so the identity is the project's public home.
+const identity: AppIdentity = { name: 'Till', uri: 'https://github.com/ArtOfUnity/till' }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

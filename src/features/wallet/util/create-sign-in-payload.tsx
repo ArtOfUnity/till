@@ -2,8 +2,8 @@ import { Account, type SignInPayload, type SolanaClusterId } from '@wallet-ui/re
 
 import { WalletSignInSession } from '@/features/wallet/util/create-sign-in-session'
 
-export const APP_DOMAIN = 'till-proxy.vercel.app'
-export const APP_URI = 'https://till-proxy.vercel.app/'
+export const APP_DOMAIN = 'github.com'
+export const APP_URI = 'https://github.com/ArtOfUnity/till'
 export const EXPIRES_AT_SECONDS = 60
 
 export function createSignInPayload({
